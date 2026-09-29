@@ -21,6 +21,13 @@ public final class CommerceSchemas {
                     "description", "사용자가 옵션·수량을 선택했으면 USER_SELECTED, 선택을 명시적으로 위임했으면 USER_DELEGATED")),
             List.of("cartVersion", "merchantId", "merchantProductId", "merchantVariantId",
                     "quantity", "idempotencyKey", "selectionBasis"));
+    public static final Map<String, Object> ADD_BATCH = object(Map.of("cartVersion", VERSION,
+            "idempotencyKey", KEY, "items", Map.of("type", "array", "minItems", 1, "maxItems", 8,
+                    "items", object(Map.of("merchantId", ID, "merchantProductId", ID, "merchantVariantId", ID,
+                            "quantity", QUANTITY, "selectionBasis", Map.of("type", "string", "enum",
+                                    List.of("USER_SELECTED", "USER_DELEGATED"))),
+                            List.of("merchantId", "merchantProductId", "merchantVariantId", "quantity",
+                                    "selectionBasis")))), List.of("cartVersion", "idempotencyKey", "items"));
     public static final Map<String, Object> UPDATE = object(Map.of("cartVersion", VERSION, "cartItemId", ID,
             "merchantVariantId", ID, "quantity", QUANTITY, "idempotencyKey", KEY),
             List.of("cartVersion", "cartItemId", "merchantVariantId", "quantity", "idempotencyKey"));
