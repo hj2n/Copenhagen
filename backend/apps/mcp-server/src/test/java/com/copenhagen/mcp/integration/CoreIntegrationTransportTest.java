@@ -172,7 +172,7 @@ class CoreIntegrationTransportTest {
                     "display_products", "get_purchase_status", "resend_purchase_notification", "prepare_cart",
                     "prepare_widget_action", "resolve_widget_action", "search_products_batch",
                     "display_search_batch", "get_product_details_batch", "display_cart", "display_product_detail",
-                    "get_purchase_history", "apply_cart_changes", "start_response_timing",
+                    "get_purchase_history", "apply_cart_changes", "add_cart_items_batch", "start_response_timing",
                     "get_response_timing", "stop_response_timing"),
                     tools.stream().map(McpSchema.Tool::name).collect(Collectors.toSet()));
             var result = client.callTool(McpSchema.CallToolRequest.builder().name("open_copenhagen")
@@ -198,7 +198,8 @@ class CoreIntegrationTransportTest {
             for (var tool : tools) {
                 if (Set.of("search_products", "prepare_widget_action", "resolve_widget_action",
                         "search_products_batch", "get_product_details_batch", "get_cart", "prepare_cart",
-                        "add_cart_item", "update_cart_item", "delete_cart_item", "apply_cart_changes",
+                        "add_cart_item", "add_cart_items_batch", "update_cart_item",
+                        "delete_cart_item", "apply_cart_changes",
                         "get_product_detail", "get_purchase_history", "start_response_timing",
                         "get_response_timing", "stop_response_timing").contains(tool.name())) {
                     assertFalse(tool.meta().containsKey("openai/outputTemplate"));

@@ -99,6 +99,20 @@ public class CommerceConfiguration {
     }
 
     @Bean
+    McpToolDefinition coreAddCartItems(CoreCommerceService service, JsonSchemaValidator validator) {
+        var batch = new CartAddBatchService(service, validator);
+        return tool("add_cart_items_batch", "여러 상품 장바구니에 담기",
+                OPTION_GUIDANCE + "여러 상품 담기는 add_cart_item 반복 대신 이 도구로 최대 8개를 한 번에 추가하세요. "
+                + "각 상품의 옵션·수량은 사용자 선택 또는 명시적 위임으로 확정하고 selectionBasis에 기록하세요. "
+                + "cartVersion은 get_cart에서 얻습니다. 원자적 처리가 아니며 첫 실패에서 중단합니다. "
+                + "재시도는 원래 items 순서·본문·cartVersion·idempotencyKey를 모두 유지하세요. "
+                + "UNKNOWN이면 새 키로 담지 마세요. 버전 충돌은 최신 장바구니와 적용 항목을 확인하세요. "
+                + "처리 후 display_cart를 한 번 호출하고 미처리 항목만 안내하세요. 중간 UI는 출력하지 마세요.",
+                CommerceSchemas.ADD_BATCH, "cart:write", false,
+                (identity, request) -> batch.add(identity, request.arguments()));
+    }
+
+    @Bean
     McpToolDefinition coreUpdateCartItem(CoreCommerceService service) {
         return mutation("update_cart_item", "장바구니 옵션·수량 변경", "PATCH", CommerceSchemas.UPDATE, service);
     }
@@ -135,7 +149,8 @@ public class CommerceConfiguration {
 
     private McpToolDefinition mutation(String name, String title, String method,
             Map<String, Object> schema, CoreCommerceService service) {
-        return tool(name, title, OPTION_GUIDANCE + "추가는 selectionBasis에 실제 사용자 선택 또는 명시적 위임 근거를 반영합니다. "
+        return tool(name, title, OPTION_GUIDANCE + "여러 상품 추가는 add_cart_items_batch를 우선 사용하세요. "
+                + "추가는 selectionBasis에 실제 사용자 선택 또는 명시적 위임 근거를 반영합니다. "
                 + "사용자가 선택한 변경만 반영합니다. cartVersion은 get_cart의 version입니다. "
                 + "수량은 최종 수량이며 옵션과 함께 원자적으로 변경됩니다. idempotencyKey는 UUID입니다. "
                 + "결과 불명 시 같은 키·본문으로 재호출하고 새 키로 중복 변경하지 마세요. APPLIED 이후 조회 실패 시 "
